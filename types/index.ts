@@ -110,7 +110,7 @@ export interface ShotRecipe {
 
 /* ================= DEVICE & CAMERA MODEL SPECIFICATIONS & RECIPES ================= */
 
-export type DeviceBrand = "apple" | "samsung" | "huawei";
+export type DeviceBrand = "apple" | "samsung" | "huawei" | "xiaomi";
 
 export interface DeviceSignatureColor {
   name: string; // Tek imza lansman rengi, örn: "Titanyum Turuncu"
@@ -136,7 +136,11 @@ export interface DeviceChassisDesign {
     | "huawei-pura-triangle"// Huawei Pura 70 / 80 serisi ikonik üçgen kamera adası
     | "huawei-mate-ring"    // Huawei Mate 50 / 60 / 70 / X6 dairesel Star Ring adası
     | "huawei-nova-oval"    // Huawei nova serisi Star Orbit oval kamera adası
-    | "huawei-p60-rococo";  // Huawei P60 Pro büyük merkezi lens + çift yardımcı lens
+    | "huawei-p60-rococo"   // Huawei P60 Pro büyük merkezi lens + çift yardımcı lens
+    | "xiaomi-ultra-circle" // Xiaomi 13/14/15 Ultra dev dairesel Leica kamera adası
+    | "xiaomi-square-leica" // Xiaomi 14, 15, 14T, 14T Pro, 13, 13T karemsi Leica kamera modülü
+    | "redmi-note-deco"     // Redmi Note 13/14 Pro serisi kavisli/merkezi veya karemsi kamera deco
+    | "poco-visor-deco";    // POCO X/F serisi geniş yatay vizör veya büyük çift ada
   formFactor: "slab" | "fold" | "flip";
 }
 
@@ -177,6 +181,7 @@ export interface DeviceModelSpec {
   chassisDesign: DeviceChassisDesign;
   samsungSubSeries?: "galaxy-s" | "galaxy-z" | "galaxy-a";
   huaweiSubSeries?: "pura" | "mate" | "nova";
+  xiaomiSubSeries?: "xiaomi-leica" | "xiaomi-t" | "redmi-note" | "poco";
   bestShootingType: string;
   recommendedSetting: string;
   topFeatureBadge: string;
@@ -211,6 +216,13 @@ export interface DeviceModelSpec {
     retractableLens?: boolean;
     telephotoMacro?: boolean;
     redMapleSensor?: boolean;
+    // Xiaomi & Leica specific tags
+    leicaOptics?: boolean;
+    leicaStyles?: string;
+    lightFusionSensor?: string;
+    hyperOsAi?: boolean;
+    proCutEngine?: boolean;
+    filmCameraFilters?: boolean;
   };
   evaluation: {
     strongestSide: string;
@@ -248,4 +260,9 @@ export interface SamsungModelSpec extends DeviceModelSpec {
 export interface HuaweiModelSpec extends DeviceModelSpec {
   brand: "huawei";
   huaweiSubSeries: "pura" | "mate" | "nova";
+}
+
+export interface XiaomiModelSpec extends DeviceModelSpec {
+  brand: "xiaomi";
+  xiaomiSubSeries: "xiaomi-leica" | "xiaomi-t" | "redmi-note" | "poco";
 }

@@ -8,6 +8,7 @@ import {
   samsungASpecsData,
   samsungSpecsData,
   huaweiSpecsData,
+  xiaomiSpecsData,
   allDevices,
 } from "@/data/devices";
 import { DeviceModelSpec, DeviceBrand, ShootingCategoryKey } from "@/types";
@@ -40,6 +41,7 @@ export function IphoneSpecsStudio() {
   const [activeBrand, setActiveBrand] = useState<DeviceBrand>("apple");
   const [samsungSubTab, setSamsungSubTab] = useState<"s-series" | "z-series" | "a-series">("s-series");
   const [huaweiSubTab, setHuaweiSubTab] = useState<"pura" | "mate" | "nova">("pura");
+  const [xiaomiSubTab, setXiaomiSubTab] = useState<"xiaomi-leica" | "xiaomi-t" | "redmi-note" | "poco">("xiaomi-leica");
   const [selectedModelId, setSelectedModelId] = useState<string>("iphone-17-pro-max");
   const [activeCategory, setActiveCategory] = useState<ShootingCategoryKey>("portrait");
   const [filterType, setFilterType] = useState<string>("all");
@@ -49,6 +51,10 @@ export function IphoneSpecsStudio() {
   const huaweiPuraModels = useMemo(() => huaweiSpecsData.filter((m) => m.huaweiSubSeries === "pura"), []);
   const huaweiMateModels = useMemo(() => huaweiSpecsData.filter((m) => m.huaweiSubSeries === "mate"), []);
   const huaweiNovaModels = useMemo(() => huaweiSpecsData.filter((m) => m.huaweiSubSeries === "nova"), []);
+  const xiaomiLeicaModels = useMemo(() => xiaomiSpecsData.filter((m) => m.xiaomiSubSeries === "xiaomi-leica"), []);
+  const xiaomiTModels = useMemo(() => xiaomiSpecsData.filter((m) => m.xiaomiSubSeries === "xiaomi-t"), []);
+  const redmiNoteModels = useMemo(() => xiaomiSpecsData.filter((m) => m.xiaomiSubSeries === "redmi-note"), []);
+  const pocoModels = useMemo(() => xiaomiSpecsData.filter((m) => m.xiaomiSubSeries === "poco"), []);
 
   // Brand models based on active brand and active sub-tab
   const currentStudioModels: DeviceModelSpec[] = useMemo(() => {
@@ -60,11 +66,17 @@ export function IphoneSpecsStudio() {
       if (samsungSubTab === "z-series") return samsungZSpecsData;
       return samsungASpecsData;
     }
-    // Huawei
-    if (huaweiSubTab === "pura") return huaweiPuraModels;
-    if (huaweiSubTab === "mate") return huaweiMateModels;
-    return huaweiNovaModels;
-  }, [activeBrand, samsungSubTab, huaweiSubTab, huaweiPuraModels, huaweiMateModels, huaweiNovaModels]);
+    if (activeBrand === "huawei") {
+      if (huaweiSubTab === "pura") return huaweiPuraModels;
+      if (huaweiSubTab === "mate") return huaweiMateModels;
+      return huaweiNovaModels;
+    }
+    // Xiaomi
+    if (xiaomiSubTab === "xiaomi-leica") return xiaomiLeicaModels;
+    if (xiaomiSubTab === "xiaomi-t") return xiaomiTModels;
+    if (xiaomiSubTab === "redmi-note") return redmiNoteModels;
+    return pocoModels;
+  }, [activeBrand, samsungSubTab, huaweiSubTab, xiaomiSubTab, huaweiPuraModels, huaweiMateModels, huaweiNovaModels, xiaomiLeicaModels, xiaomiTModels, redmiNoteModels, pocoModels]);
 
   // Handle main brand switch
   const handleBrandSwitch = (brand: DeviceBrand) => {
@@ -81,7 +93,7 @@ export function IphoneSpecsStudio() {
           ? "samsung-z-fold8-ultra"
           : "samsung-a56"
       );
-    } else {
+    } else if (brand === "huawei") {
       setSelectedModelId(
         huaweiSubTab === "pura"
           ? "huawei-pura-80-ultra"
@@ -89,6 +101,8 @@ export function IphoneSpecsStudio() {
           ? "huawei-mate-70-pro"
           : "huawei-nova-14-pro"
       );
+    } else {
+      setSelectedModelId("xiaomi-15-ultra");
     }
   };
 
@@ -118,6 +132,17 @@ export function IphoneSpecsStudio() {
     } else {
       setSelectedModelId("huawei-nova-14-pro");
     }
+  };
+
+  // Handle Xiaomi sub-studio switch
+  const handleXiaomiSubSwitch = (sub: "xiaomi-leica" | "xiaomi-t" | "redmi-note" | "poco") => {
+    setXiaomiSubTab(sub);
+    setFilterType("all");
+    setSearchQuery("");
+    if (sub === "xiaomi-leica") setSelectedModelId("xiaomi-15-ultra");
+    else if (sub === "xiaomi-t") setSelectedModelId("xiaomi-14t-pro");
+    else if (sub === "redmi-note") setSelectedModelId("redmi-note-14-pro-plus-5g");
+    else setSelectedModelId("poco-f6-pro");
   };
 
   // Filter models
@@ -151,10 +176,44 @@ export function IphoneSpecsStudio() {
         } else if (samsungSubTab === "z-series") {
           if (filterType === "fold") return m.chassisDesign?.formFactor === "fold" || m.id.includes("fold");
           if (filterType === "flip") return m.chassisDesign?.formFactor === "flip" || m.id.includes("flip");
+        } else if (activeBrand === "xiaomi") {
+        if (xiaomiSubTab === "xiaomi-leica") {
+          if (filterType === "ultra") return m.id.includes("ultra");
+          if (filterType === "pro") return m.isPro && !m.id.includes("ultra");
+          if (filterType === "standard") return !m.isPro;
+        } else if (xiaomiSubTab === "xiaomi-t") {
+          if (filterType === "pro") return m.isPro;
+          if (filterType === "standard") return !m.isPro;
+        } else if (xiaomiSubTab === "redmi-note") {
+          if (filterType === "pro-plus") return m.id.includes("pro-plus");
+          if (filterType === "pro") return m.id.includes("pro") && !m.id.includes("pro-plus");
+          if (filterType === "standard") return !m.id.includes("pro");
         } else {
+          // poco
+          if (filterType === "f-series") return m.id.startsWith("poco-f");
+          if (filterType === "x-series") return m.id.startsWith("poco-x");
+        }
+      } else {
           // A Series
           if (filterType === "a50") return m.id.includes("a56") || m.id.includes("a55") || m.id.includes("a54");
           if (filterType === "a30-down") return m.id.includes("a36") || m.id.includes("a35") || m.id.includes("a25") || m.id.includes("a16");
+        }
+      } else if (activeBrand === "xiaomi") {
+        if (xiaomiSubTab === "xiaomi-leica") {
+          if (filterType === "ultra") return m.id.includes("ultra");
+          if (filterType === "pro") return m.isPro && !m.id.includes("ultra");
+          if (filterType === "standard") return !m.isPro;
+        } else if (xiaomiSubTab === "xiaomi-t") {
+          if (filterType === "pro") return m.isPro;
+          if (filterType === "standard") return !m.isPro;
+        } else if (xiaomiSubTab === "redmi-note") {
+          if (filterType === "pro-plus") return m.id.includes("pro-plus");
+          if (filterType === "pro") return m.id.includes("pro") && !m.id.includes("pro-plus");
+          if (filterType === "standard") return !m.id.includes("pro");
+        } else {
+          // poco
+          if (filterType === "f-series") return m.id.startsWith("poco-f");
+          if (filterType === "x-series") return m.id.startsWith("poco-x");
         }
       } else {
         // Huawei filters
@@ -164,7 +223,24 @@ export function IphoneSpecsStudio() {
         } else if (huaweiSubTab === "mate") {
           if (filterType === "fold") return m.chassisDesign?.formFactor === "fold" || m.id.includes("mate-x");
           if (filterType === "pro") return !m.id.includes("mate-x");
+        } else if (activeBrand === "xiaomi") {
+        if (xiaomiSubTab === "xiaomi-leica") {
+          if (filterType === "ultra") return m.id.includes("ultra");
+          if (filterType === "pro") return m.isPro && !m.id.includes("ultra");
+          if (filterType === "standard") return !m.isPro;
+        } else if (xiaomiSubTab === "xiaomi-t") {
+          if (filterType === "pro") return m.isPro;
+          if (filterType === "standard") return !m.isPro;
+        } else if (xiaomiSubTab === "redmi-note") {
+          if (filterType === "pro-plus") return m.id.includes("pro-plus");
+          if (filterType === "pro") return m.id.includes("pro") && !m.id.includes("pro-plus");
+          if (filterType === "standard") return !m.id.includes("pro");
         } else {
+          // poco
+          if (filterType === "f-series") return m.id.startsWith("poco-f");
+          if (filterType === "x-series") return m.id.startsWith("poco-x");
+        }
+      } else {
           // nova filters
           if (filterType === "pro") return m.isPro;
           if (filterType === "standard") return !m.isPro;

@@ -25,9 +25,18 @@ export function DeviceBackViewVisual({ device, className = "" }: DeviceBackViewV
 
   const isSamsung = device.brand === "samsung";
   const isHuawei = device.brand === "huawei";
+  const isXiaomi = device.brand === "xiaomi";
   const chassis = device.chassisDesign || {
     lensCount: isHuawei ? 3 : isSamsung ? (device.id.includes("ultra") ? 5 : 3) : device.isPro ? 3 : 2,
-    layout: isHuawei
+    layout: isXiaomi
+      ? device.id.includes("ultra")
+        ? "xiaomi-ultra-circle"
+        : device.id.startsWith("poco")
+        ? "poco-visor-deco"
+        : device.id.startsWith("redmi")
+        ? "redmi-note-deco"
+        : "xiaomi-square-leica"
+      : isHuawei
       ? device.id.includes("pura")
         ? "huawei-pura-triangle"
         : device.id.includes("mate")
@@ -47,7 +56,7 @@ export function DeviceBackViewVisual({ device, className = "" }: DeviceBackViewV
   const isFlip = chassis.formFactor === "flip";
   const sigColor = device.signatureColor || {
     name: "Standart Titanyum",
-    hex: isHuawei ? "#EF4444" : isSamsung ? "#38BDF8" : "#E05A2B",
+    hex: isXiaomi ? "#EF4444" : isHuawei ? "#EF4444" : isSamsung ? "#38BDF8" : "#E05A2B",
     gradient: "from-slate-900 via-neutral-900 to-black",
   };
 
@@ -477,12 +486,154 @@ export function DeviceBackViewVisual({ device, className = "" }: DeviceBackViewV
                   </div>
                 </div>
               )}
+
+              {/* LAYOUT 15: XIAOMI ULTRA CIRCLE (13 Ultra, 14 Ultra, 15 Ultra – Giant Leica Circle) */}
+              {chassis.layout === "xiaomi-ultra-circle" && (
+                <div
+                  className="p-2 rounded-full bg-black/90 border-4 backdrop-blur-xl shadow-2xl flex flex-col items-center gap-2 relative"
+                  style={{ borderColor: sigColor.hex }}
+                >
+                  {/* Leica gold ring label */}
+                  <div className="absolute -top-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-black border text-[7px] font-mono font-bold tracking-widest"
+                    style={{ borderColor: sigColor.hex, color: sigColor.hex }}>
+                    LEICA
+                  </div>
+                  {/* Main 1" Sensor – Large */}
+                  <div
+                    className="w-14 h-14 rounded-full bg-gradient-to-tr from-zinc-800 to-zinc-950 border-2 flex items-center justify-center relative shadow-xl mt-2"
+                    style={{ borderColor: sigColor.hex }}
+                  >
+                    <div className="w-8 h-8 rounded-full bg-black border-2 border-white/30 flex items-center justify-center">
+                      <div className="w-4 h-4 rounded-full" style={{ backgroundColor: sigColor.hex }} />
+                    </div>
+                    <span className="absolute -right-1 -top-1 px-1 rounded text-[7px] font-bold text-black"
+                      style={{ backgroundColor: sigColor.hex }}>1"</span>
+                  </div>
+                  {/* Row: UW + Flash + Periscope */}
+                  <div className="flex gap-2 items-center">
+                    <div className="w-9 h-9 rounded-full bg-zinc-800 border border-white/25 flex items-center justify-center relative">
+                      <div className="w-4 h-4 rounded-full bg-black border border-cyan-400/50" />
+                      <span className="absolute -right-1 -top-1 px-1 rounded bg-black/80 text-[6px] font-mono text-cyan-300">UW</span>
+                    </div>
+                    <div className="w-4 h-4 rounded-full bg-amber-100 border border-amber-300 shadow-sm" />
+                    <div className="w-9 h-9 rounded-full bg-zinc-800 border border-white/25 flex items-center justify-center relative">
+                      <div className="w-4 h-3 rounded-sm bg-black border border-amber-400/80" />
+                      <span className="absolute -right-1 -bottom-1 px-1 rounded bg-black/80 text-[6px] font-mono text-amber-300">PERI</span>
+                    </div>
+                  </div>
+                  {/* 3x Floating Tele */}
+                  <div className="w-9 h-9 rounded-full bg-zinc-800 border border-white/25 flex items-center justify-center relative">
+                    <div className="w-4 h-4 rounded-full bg-black border border-white/30" />
+                    <span className="absolute -right-1 -bottom-1 px-1 rounded bg-black/80 text-[6px] font-mono text-white">3x</span>
+                  </div>
+                </div>
+              )}
+
+              {/* LAYOUT 16: XIAOMI SQUARE LEICA (14, 15, 13 Pro, 14T Pro etc.) */}
+              {chassis.layout === "xiaomi-square-leica" && (
+                <div
+                  className="p-2.5 rounded-[22px] bg-black/85 border-2 backdrop-blur-xl shadow-2xl flex flex-col gap-2"
+                  style={{ borderColor: sigColor.hex }}
+                >
+                  {/* LEICA badge top */}
+                  <div className="flex items-center justify-center gap-1 mb-0.5">
+                    <span className="px-2 py-0.5 rounded text-[7px] font-mono font-bold tracking-widest"
+                      style={{ backgroundColor: sigColor.hex, color: "#000" }}>
+                      LEICA
+                    </span>
+                  </div>
+                  {/* Main Sensor */}
+                  <div
+                    className="w-12 h-12 rounded-full bg-gradient-to-tr from-zinc-800 to-zinc-950 border-2 flex items-center justify-center relative shadow-lg"
+                    style={{ borderColor: sigColor.hex }}
+                  >
+                    <div className="w-7 h-7 rounded-full bg-black border border-white/30 flex items-center justify-center">
+                      <div className="w-3 h-3 rounded-full" style={{ backgroundColor: sigColor.hex }} />
+                    </div>
+                  </div>
+                  {/* UW + Telephoto row */}
+                  <div className="flex gap-2 items-center">
+                    <div className="w-9 h-9 rounded-full bg-zinc-800 border border-white/20 flex items-center justify-center relative">
+                      <div className="w-4 h-4 rounded-full bg-black border border-cyan-400/50" />
+                      <span className="absolute -right-1 -top-1 px-1 rounded bg-black/80 text-[6px] font-mono text-cyan-300">UW</span>
+                    </div>
+                    <div className="w-4 h-4 rounded-full bg-amber-100 border border-amber-300 shadow-sm" />
+                    <div className="w-9 h-9 rounded-full bg-zinc-800 border border-white/20 flex items-center justify-center relative">
+                      <div className="w-4 h-4 rounded-full bg-black border border-white/30" />
+                      <span className="absolute -right-1 -bottom-1 px-1 rounded bg-black/80 text-[6px] font-mono text-white">Tele</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* LAYOUT 17: REDMI NOTE DECO (Note 12/13/14 series) */}
+              {chassis.layout === "redmi-note-deco" && (
+                <div className="p-2.5 rounded-[20px] bg-black/85 border border-white/20 backdrop-blur-xl shadow-2xl flex flex-col gap-2">
+                  {/* Main Sensor – Large */}
+                  <div
+                    className="w-12 h-12 rounded-full bg-gradient-to-tr from-zinc-800 to-zinc-950 border-2 flex items-center justify-center relative shadow-lg"
+                    style={{ borderColor: sigColor.hex }}
+                  >
+                    <div className="w-7 h-7 rounded-full bg-black border border-white/30 flex items-center justify-center">
+                      <div className="w-3 h-3 rounded-full" style={{ backgroundColor: sigColor.hex }} />
+                    </div>
+                    <span className="absolute -right-1 -top-1 px-1 rounded text-[6px] font-bold text-black"
+                      style={{ backgroundColor: sigColor.hex }}>200M</span>
+                  </div>
+                  {/* UW + Flash */}
+                  <div className="flex gap-2 items-center">
+                    <div className="w-9 h-9 rounded-full bg-zinc-800 border border-white/20 flex items-center justify-center relative">
+                      <div className="w-4 h-4 rounded-full bg-black border border-white/30" />
+                      <span className="absolute -right-1 -top-1 px-1 rounded bg-black/80 text-[6px] font-mono text-cyan-300">UW</span>
+                    </div>
+                    <div className="w-4 h-4 rounded-full bg-amber-100 border border-amber-300 shadow-sm" />
+                    <div className="w-7 h-7 rounded-full bg-zinc-800 border border-white/15 flex items-center justify-center">
+                      <div className="w-3 h-3 rounded-full bg-black border border-white/20" />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* LAYOUT 18: POCO VISOR DECO (F6 Pro, F6, X6 Pro, X6) */}
+              {chassis.layout === "poco-visor-deco" && (
+                <div className="p-2.5 rounded-[20px] bg-black/90 border backdrop-blur-xl shadow-2xl flex flex-col gap-2"
+                  style={{ borderColor: sigColor.hex }}>
+                  {/* POCO brand badge */}
+                  <div className="flex justify-center">
+                    <span className="px-2 py-0.5 rounded text-[8px] font-black tracking-widest uppercase"
+                      style={{ backgroundColor: sigColor.hex, color: "#000" }}>POCO</span>
+                  </div>
+                  {/* Main Sensor */}
+                  <div
+                    className="w-12 h-12 rounded-full bg-gradient-to-tr from-zinc-800 to-zinc-950 border-2 flex items-center justify-center relative shadow-lg"
+                    style={{ borderColor: sigColor.hex }}
+                  >
+                    <div className="w-7 h-7 rounded-full bg-black border border-white/30 flex items-center justify-center">
+                      <div className="w-3 h-3 rounded-full" style={{ backgroundColor: sigColor.hex }} />
+                    </div>
+                  </div>
+                  {/* UW + Flash */}
+                  <div className="flex gap-2 items-center justify-center">
+                    <div className="w-9 h-9 rounded-full bg-zinc-800 border border-white/20 flex items-center justify-center relative">
+                      <div className="w-4 h-4 rounded-full bg-black border border-white/30" />
+                      <span className="absolute -right-1 -top-1 px-1 rounded bg-black/80 text-[6px] font-mono text-cyan-300">UW</span>
+                    </div>
+                    <div className="w-4 h-4 rounded-full bg-amber-100 border border-amber-300 shadow-sm" />
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Center / Bottom Branding Stamp */}
             <div className="w-full text-center py-2 relative z-10">
               <div className="text-[10px] font-mono tracking-widest text-zinc-400 uppercase">
-                {isHuawei
+              {device.id.startsWith("poco")
+                  ? "POCO"
+                  : device.id.startsWith("redmi")
+                  ? "REDMI"
+                  : isXiaomi
+                  ? "XIAOMI LEICA"
+                  : isHuawei
                   ? "HUAWEI XMAGE"
                   : isSamsung
                   ? isFold
