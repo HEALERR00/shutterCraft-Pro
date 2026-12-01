@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { Camera, Aperture, Sliders, Wand2, Menu, X, Sparkles, BookOpen, Smartphone } from "lucide-react";
+import { Camera, Aperture, Sliders, Wand2, Menu, X, Sparkles, BookOpen, Smartphone, Film } from "lucide-react";
 
 interface NavbarProps {
   onOpenWizard: () => void;
@@ -72,7 +72,14 @@ export function Navbar({ onOpenWizard }: NavbarProps) {
             className="px-3.5 py-2 rounded-xl text-amber-400 hover:text-amber-300 hover:bg-amber-500/10 transition-colors font-semibold flex items-center gap-1.5"
           >
             <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-            <span>Cihaz Stüdyosu (iPhone & Galaxy)</span>
+            <span>Cihaz Stüdyosu</span>
+          </a>
+          <a
+            href="#retro-studio"
+            className="px-3.5 py-2 rounded-xl text-rose-300 hover:text-rose-200 hover:bg-rose-500/10 transition-colors font-semibold flex items-center gap-1.5"
+          >
+            <Film className="w-3.5 h-3.5" />
+            <span>Retro Stüdyosu</span>
           </a>
           <a
             href="#device-shortcuts"
@@ -145,7 +152,15 @@ export function Navbar({ onOpenWizard }: NavbarProps) {
               className="py-2 text-amber-400 font-bold flex items-center gap-2"
             >
               <Smartphone className="w-4 h-4" />
-              <span>Cihaz Stüdyosu (iPhone & Samsung Galaxy)</span>
+              <span>Cihaz Stüdyosu (iPhone, Samsung, Huawei, Xiaomi)</span>
+            </a>
+            <a
+              href="#retro-studio"
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-2 text-rose-300 font-bold flex items-center gap-2"
+            >
+              <Film className="w-4 h-4" />
+              <span>Retro Stüdyosu (Y2K &amp; Şipşak)</span>
             </a>
             <a
               href="#device-shortcuts"

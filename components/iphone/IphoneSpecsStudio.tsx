@@ -9,6 +9,7 @@ import {
   samsungSpecsData,
   huaweiSpecsData,
   xiaomiSpecsData,
+  retroSpecsData,
   allDevices,
 } from "@/data/devices";
 import { DeviceModelSpec, DeviceBrand, ShootingCategoryKey } from "@/types";
@@ -35,6 +36,7 @@ import {
   Maximize2,
   Minimize2,
   Check,
+  Film,
 } from "lucide-react";
 
 export function IphoneSpecsStudio() {
@@ -102,7 +104,15 @@ export function IphoneSpecsStudio() {
           : "huawei-nova-14-pro"
       );
     } else {
-      setSelectedModelId("xiaomi-15-ultra");
+      setSelectedModelId(
+        xiaomiSubTab === "xiaomi-leica"
+          ? "xiaomi-15-ultra"
+          : xiaomiSubTab === "xiaomi-t"
+          ? "xiaomi-14t-pro"
+          : xiaomiSubTab === "redmi-note"
+          ? "redmi-note-14-pro-plus-5g"
+          : "poco-f6-pro"
+      );
     }
   };
 
@@ -176,54 +186,25 @@ export function IphoneSpecsStudio() {
         } else if (samsungSubTab === "z-series") {
           if (filterType === "fold") return m.chassisDesign?.formFactor === "fold" || m.id.includes("fold");
           if (filterType === "flip") return m.chassisDesign?.formFactor === "flip" || m.id.includes("flip");
-        } else if (activeBrand === "xiaomi") {
-        if (xiaomiSubTab === "xiaomi-leica") {
-          if (filterType === "ultra") return m.id.includes("ultra");
-          if (filterType === "pro") return m.isPro && !m.id.includes("ultra");
-          if (filterType === "standard") return !m.isPro;
-        } else if (xiaomiSubTab === "xiaomi-t") {
-          if (filterType === "pro") return m.isPro;
-          if (filterType === "standard") return !m.isPro;
-        } else if (xiaomiSubTab === "redmi-note") {
-          if (filterType === "pro-plus") return m.id.includes("pro-plus");
-          if (filterType === "pro") return m.id.includes("pro") && !m.id.includes("pro-plus");
-          if (filterType === "standard") return !m.id.includes("pro");
         } else {
-          // poco
-          if (filterType === "f-series") return m.id.startsWith("poco-f");
-          if (filterType === "x-series") return m.id.startsWith("poco-x");
-        }
-      } else {
           // A Series
           if (filterType === "a50") return m.id.includes("a56") || m.id.includes("a55") || m.id.includes("a54");
           if (filterType === "a30-down") return m.id.includes("a36") || m.id.includes("a35") || m.id.includes("a25") || m.id.includes("a16");
         }
-      } else if (activeBrand === "xiaomi") {
-        if (xiaomiSubTab === "xiaomi-leica") {
-          if (filterType === "ultra") return m.id.includes("ultra");
-          if (filterType === "pro") return m.isPro && !m.id.includes("ultra");
-          if (filterType === "standard") return !m.isPro;
-        } else if (xiaomiSubTab === "xiaomi-t") {
-          if (filterType === "pro") return m.isPro;
-          if (filterType === "standard") return !m.isPro;
-        } else if (xiaomiSubTab === "redmi-note") {
-          if (filterType === "pro-plus") return m.id.includes("pro-plus");
-          if (filterType === "pro") return m.id.includes("pro") && !m.id.includes("pro-plus");
-          if (filterType === "standard") return !m.id.includes("pro");
-        } else {
-          // poco
-          if (filterType === "f-series") return m.id.startsWith("poco-f");
-          if (filterType === "x-series") return m.id.startsWith("poco-x");
-        }
-      } else {
-        // Huawei filters
+      } else if (activeBrand === "huawei") {
         if (huaweiSubTab === "pura") {
           if (filterType === "ultra") return m.id.includes("ultra");
           if (filterType === "pro-standard") return !m.id.includes("ultra");
         } else if (huaweiSubTab === "mate") {
           if (filterType === "fold") return m.chassisDesign?.formFactor === "fold" || m.id.includes("mate-x");
           if (filterType === "pro") return !m.id.includes("mate-x");
-        } else if (activeBrand === "xiaomi") {
+        } else {
+          // nova filters
+          if (filterType === "pro") return m.isPro;
+          if (filterType === "standard") return !m.isPro;
+        }
+      } else {
+        // Xiaomi / Redmi / POCO filters
         if (xiaomiSubTab === "xiaomi-leica") {
           if (filterType === "ultra") return m.id.includes("ultra");
           if (filterType === "pro") return m.isPro && !m.id.includes("ultra");
@@ -240,16 +221,11 @@ export function IphoneSpecsStudio() {
           if (filterType === "f-series") return m.id.startsWith("poco-f");
           if (filterType === "x-series") return m.id.startsWith("poco-x");
         }
-      } else {
-          // nova filters
-          if (filterType === "pro") return m.isPro;
-          if (filterType === "standard") return !m.isPro;
-        }
       }
 
       return true;
     });
-  }, [currentStudioModels, filterType, searchQuery, activeBrand, samsungSubTab, huaweiSubTab]);
+  }, [currentStudioModels, filterType, searchQuery, activeBrand, samsungSubTab, huaweiSubTab, xiaomiSubTab]);
 
   // Current selected model
   const currentModel: DeviceModelSpec = useMemo(() => {
@@ -275,16 +251,17 @@ export function IphoneSpecsStudio() {
 
   const activeRecipe = currentModel.recipes[activeCategory] || currentModel.recipes.portrait;
 
-  // Average Score
+  // Average Score (handles both 0-10 and 0-100 scales gracefully)
+  const normalizeScore = (v: number) => (v > 10 ? v / 10 : v);
   const averageScore = useMemo(() => {
     const s = currentModel.evaluation.scoreOverview;
-    const scores = [s.night, s.portrait, s.street, s.macro, s.landscape];
-    if (s.video) scores.push(s.video);
+    const scores = [s.night, s.portrait, s.street, s.macro, s.landscape].map(normalizeScore);
+    if (s.video) scores.push(normalizeScore(s.video));
     const sum = scores.reduce((acc, val) => acc + val, 0);
     return (sum / scores.length).toFixed(1);
   }, [currentModel]);
 
-  const totalAllCount = iphoneSpecsData.length + samsungSSpecsData.length + samsungZSpecsData.length;
+  const totalAllCount = allDevices.length;
 
   return (
     <section id="iphone-studio" className="py-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden bg-camera-darkest">
@@ -293,9 +270,15 @@ export function IphoneSpecsStudio() {
         className={`absolute top-1/4 left-10 w-[500px] h-[500px] rounded-full blur-[140px] pointer-events-none transition-colors duration-700 ${
           activeBrand === "apple"
             ? "bg-amber-500/10"
-            : samsungSubTab === "s-series"
-            ? "bg-cyan-500/10"
-            : "bg-purple-500/10"
+            : activeBrand === "samsung"
+            ? samsungSubTab === "s-series"
+              ? "bg-cyan-500/10"
+              : samsungSubTab === "z-series"
+              ? "bg-purple-500/10"
+              : "bg-teal-500/10"
+            : activeBrand === "huawei"
+            ? "bg-red-500/10"
+            : "bg-orange-500/10"
         }`}
       />
       <div className="absolute bottom-10 right-10 w-96 h-96 bg-indigo-500/10 rounded-full blur-[120px] pointer-events-none" />
@@ -309,26 +292,28 @@ export function IphoneSpecsStudio() {
                 ? "bg-amber-500/10 border-amber-500/30 text-amber-400"
                 : activeBrand === "samsung"
                 ? "bg-cyan-500/10 border-cyan-500/30 text-cyan-400"
-                : "bg-red-500/10 border-red-500/30 text-red-400"
+                : activeBrand === "huawei"
+                ? "bg-red-500/10 border-red-500/30 text-red-400"
+                : "bg-orange-500/10 border-orange-500/30 text-orange-400"
             }`}
           >
             <Smartphone className="w-4 h-4 animate-pulse" />
-            <span>Cihaz & Sensör Stüdyosu ({totalAllCount} Telefon Modeli Destekli)</span>
+            <span>Cihaz & Sensör Stüdyosu ({totalAllCount} Telefon + {retroSpecsData.length} Retro Kamera)</span>
           </div>
           <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
             Cihazınızın Sensör Sınırlarını Keşfedin
           </h2>
           <p className="text-sm sm:text-base text-zinc-400 mt-3 leading-relaxed">
-            iPhone 12 - 18 Pro Max, Samsung Galaxy S & Z & A serisi ve Huawei Pura, Mate ve nova XMAGE serisi için optimize edilmiş optik rehber, tek imza lansman rengi, şeffaf kasa renderı ve profesyonel çekim reçeteleri.
+            iPhone 12 - 18 Pro Max, Samsung Galaxy S/Z/A serisi, Huawei Pura/Mate/nova XMAGE ve Xiaomi Leica, T Serisi, Redmi Note & POCO ailesi için optik rehber, tek imza lansman rengi ve çekim reçeteleri.
           </p>
         </div>
 
-        {/* 1. BRAND SWITCHER TABS (Apple vs Samsung vs Huawei) */}
+        {/* 1. BRAND & STUDIO SWITCHER TABS */}
         <div className="flex items-center justify-center mb-6">
           <div className="p-1.5 rounded-3xl bg-black/60 border border-white/10 backdrop-blur-xl flex flex-wrap items-center justify-center gap-2 shadow-2xl">
             <button
               onClick={() => handleBrandSwitch("apple")}
-              className={`px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
+              className={`px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
                 activeBrand === "apple"
                   ? "bg-gradient-to-r from-amber-500 to-amber-600 text-black shadow-glow font-black"
                   : "text-zinc-400 hover:text-white hover:bg-white/5"
@@ -340,7 +325,7 @@ export function IphoneSpecsStudio() {
 
             <button
               onClick={() => handleBrandSwitch("samsung")}
-              className={`px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
+              className={`px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
                 activeBrand === "samsung"
                   ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-black shadow-cyanGlow font-black"
                   : "text-zinc-400 hover:text-white hover:bg-white/5"
@@ -352,7 +337,7 @@ export function IphoneSpecsStudio() {
 
             <button
               onClick={() => handleBrandSwitch("huawei")}
-              className={`px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
+              className={`px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
                 activeBrand === "huawei"
                   ? "bg-gradient-to-r from-red-500 via-rose-600 to-amber-600 text-white shadow-[0_0_25px_rgba(239,68,68,0.5)] font-black"
                   : "text-zinc-400 hover:text-white hover:bg-white/5"
@@ -361,6 +346,26 @@ export function IphoneSpecsStudio() {
               <span className="text-base">🔴</span>
               <span>Huawei XMAGE ({huaweiSpecsData.length})</span>
             </button>
+
+            <button
+              onClick={() => handleBrandSwitch("xiaomi")}
+              className={`px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
+                activeBrand === "xiaomi"
+                  ? "bg-gradient-to-r from-orange-500 via-red-500 to-rose-600 text-white shadow-[0_0_25px_rgba(249,115,22,0.5)] font-black"
+                  : "text-zinc-400 hover:text-white hover:bg-white/5"
+              }`}
+            >
+              <span className="text-base">🔸</span>
+              <span>Xiaomi & POCO ({xiaomiSpecsData.length})</span>
+            </button>
+
+            <a
+              href="#retro-studio"
+              className="px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-gradient-to-r hover:from-amber-500 hover:to-rose-500 hover:text-black hover:border-transparent"
+            >
+              <Film className="w-4 h-4" />
+              <span>Retro Stüdyosu ({retroSpecsData.length})</span>
+            </a>
           </div>
         </div>
 
@@ -446,7 +451,60 @@ export function IphoneSpecsStudio() {
           </div>
         )}
 
-        {/* 2C. DEDICATED FEATURE BANNERS */}
+        {/* 2C. XIAOMI & REDMI & POCO SUB-STUDIO SELECTOR */}
+        {activeBrand === "xiaomi" && (
+          <div className="max-w-3xl mx-auto mb-8 p-1.5 rounded-2xl bg-camera-card/90 border border-orange-500/20 backdrop-blur-md flex flex-wrap items-center justify-between gap-1.5 shadow-xl animate-in fade-in duration-300">
+            <button
+              onClick={() => handleXiaomiSubSwitch("xiaomi-leica")}
+              className={`flex-1 min-w-[140px] py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                xiaomiSubTab === "xiaomi-leica"
+                  ? "bg-gradient-to-r from-orange-500 to-red-500 text-white shadow-[0_0_20px_rgba(249,115,22,0.4)]"
+                  : "text-zinc-400 hover:text-white hover:bg-white/5"
+              }`}
+            >
+              <Aperture className="w-3.5 h-3.5" />
+              <span>Xiaomi Leica ({xiaomiLeicaModels.length})</span>
+            </button>
+
+            <button
+              onClick={() => handleXiaomiSubSwitch("xiaomi-t")}
+              className={`flex-1 min-w-[120px] py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                xiaomiSubTab === "xiaomi-t"
+                  ? "bg-gradient-to-r from-amber-500 to-orange-500 text-black shadow-lg"
+                  : "text-zinc-400 hover:text-white hover:bg-white/5"
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>T Serisi ({xiaomiTModels.length})</span>
+            </button>
+
+            <button
+              onClick={() => handleXiaomiSubSwitch("redmi-note")}
+              className={`flex-1 min-w-[130px] py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                xiaomiSubTab === "redmi-note"
+                  ? "bg-gradient-to-r from-rose-600 to-pink-600 text-white shadow-lg"
+                  : "text-zinc-400 hover:text-white hover:bg-white/5"
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>Redmi Note ({redmiNoteModels.length})</span>
+            </button>
+
+            <button
+              onClick={() => handleXiaomiSubSwitch("poco")}
+              className={`flex-1 min-w-[105px] py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                xiaomiSubTab === "poco"
+                  ? "bg-gradient-to-r from-yellow-500 to-amber-500 text-black shadow-lg"
+                  : "text-zinc-400 hover:text-white hover:bg-white/5"
+              }`}
+            >
+              <Flame className="w-3.5 h-3.5" />
+              <span>POCO ({pocoModels.length})</span>
+            </button>
+          </div>
+        )}
+
+        {/* 2D. DEDICATED FEATURE BANNERS */}
         {activeBrand === "samsung" && samsungSubTab === "z-series" && (
           <div className="mb-6 p-4 rounded-2xl bg-gradient-to-r from-purple-950/40 via-indigo-950/30 to-black/60 border border-purple-500/30 backdrop-blur-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-3">
@@ -548,6 +606,90 @@ export function IphoneSpecsStudio() {
             </div>
             <div className="px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-200 border border-emerald-500/30 font-mono text-[10px] shrink-0 self-start sm:self-auto">
               60MP 4K Vlog & AI Expression
+            </div>
+          </div>
+        )}
+
+        {activeBrand === "xiaomi" && xiaomiSubTab === "xiaomi-leica" && (
+          <div className="mb-6 p-4 rounded-2xl bg-gradient-to-r from-orange-950/50 via-red-950/30 to-black/70 border border-orange-500/30 backdrop-blur-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-orange-500/20 text-orange-300 flex items-center justify-center shrink-0">
+                <Aperture className="w-5 h-5 animate-pulse" />
+              </div>
+              <div>
+                <span className="font-bold text-white block">
+                  Leica Summilux Optik & 1 İnç Sony LYT-900 Sensör
+                </span>
+                <span className="text-zinc-300 text-[11px] leading-relaxed block">
+                  Xiaomi × Leica ortaklığı: f/1.63 kademesiz değişken diyafram, 200MP periskop telefoto, Fastshot sokak modu ve Leica Authentic / Vibrant analog renk stilleri.
+                </span>
+              </div>
+            </div>
+            <div className="px-3 py-1 rounded-xl bg-orange-500/20 text-orange-200 border border-orange-500/30 font-mono text-[10px] shrink-0 self-start sm:self-auto">
+              1&quot; LYT-900 &amp; Leica
+            </div>
+          </div>
+        )}
+
+        {activeBrand === "xiaomi" && xiaomiSubTab === "xiaomi-t" && (
+          <div className="mb-6 p-4 rounded-2xl bg-gradient-to-r from-amber-950/50 via-orange-950/30 to-black/70 border border-amber-500/30 backdrop-blur-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0">
+                <Sparkles className="w-5 h-5 animate-pulse" />
+              </div>
+              <div>
+                <span className="font-bold text-white block">
+                  T Serisi • Erişilebilir Leica & 8K MasterCinema
+                </span>
+                <span className="text-zinc-300 text-[11px] leading-relaxed block">
+                  Xiaomi T serisi: Light Fusion 900 sensör, Leica Summilux lensler, 10-bit Log ve MasterCinema HDR ile orta-üst segmentin Leica amiral alternatifi.
+                </span>
+              </div>
+            </div>
+            <div className="px-3 py-1 rounded-xl bg-amber-500/20 text-amber-200 border border-amber-500/30 font-mono text-[10px] shrink-0 self-start sm:self-auto">
+              Light Fusion 900 &amp; Leica
+            </div>
+          </div>
+        )}
+
+        {activeBrand === "xiaomi" && xiaomiSubTab === "redmi-note" && (
+          <div className="mb-6 p-4 rounded-2xl bg-gradient-to-r from-rose-950/50 via-pink-950/30 to-black/70 border border-rose-500/30 backdrop-blur-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-300 flex items-center justify-center shrink-0">
+                <Layers className="w-5 h-5 animate-pulse" />
+              </div>
+              <div>
+                <span className="font-bold text-white block">
+                  Redmi Note • 200MP OIS &amp; FilmCamera F/P Şampiyonu
+                </span>
+                <span className="text-zinc-300 text-[11px] leading-relaxed block">
+                  200MP Samsung HP3 OIS, 2x &amp; 4x sensör içi kayıpsız zoom, ProCut akıllı kadraj ve yerleşik vintage FilmCamera filtreleriyle Türkiye&apos;nin en popüler serisi.
+                </span>
+              </div>
+            </div>
+            <div className="px-3 py-1 rounded-xl bg-rose-500/20 text-rose-200 border border-rose-500/30 font-mono text-[10px] shrink-0 self-start sm:self-auto">
+              200MP OIS &amp; ProCut
+            </div>
+          </div>
+        )}
+
+        {activeBrand === "xiaomi" && xiaomiSubTab === "poco" && (
+          <div className="mb-6 p-4 rounded-2xl bg-gradient-to-r from-yellow-950/50 via-amber-950/30 to-black/70 border border-yellow-500/30 backdrop-blur-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-yellow-500/20 text-yellow-300 flex items-center justify-center shrink-0">
+                <Flame className="w-5 h-5 animate-pulse" />
+              </div>
+              <div>
+                <span className="font-bold text-white block">
+                  POCO • 8K Video &amp; f/1.59 Hız Canavarları
+                </span>
+                <span className="text-zinc-300 text-[11px] leading-relaxed block">
+                  POCO F6 Pro: 8K 24fps &amp; Light Fusion 800. POCO F6: f/1.59 Sony IMX882. POCO X6 Pro/X6: Snapdragon hızında OIS sıfır gecikmeli anlık çekim.
+                </span>
+              </div>
+            </div>
+            <div className="px-3 py-1 rounded-xl bg-yellow-500/20 text-yellow-200 border border-yellow-500/30 font-mono text-[10px] shrink-0 self-start sm:self-auto">
+              8K Video &amp; f/1.59 OIS
             </div>
           </div>
         )}
@@ -710,7 +852,7 @@ export function IphoneSpecsStudio() {
                   </button>
                 </>
               )
-            ) : (
+            ) : activeBrand === "huawei" ? (
               // Huawei Filters
               huaweiSubTab === "pura" ? (
                 <>
@@ -812,6 +954,160 @@ export function IphoneSpecsStudio() {
                   </button>
                 </>
               )
+            ) : (
+              xiaomiSubTab === "xiaomi-leica" ? (
+                <>
+                  <button
+                    onClick={() => setFilterType("all")}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                      filterType === "all"
+                        ? "bg-white text-black font-bold shadow-md"
+                        : "bg-camera-card text-zinc-400 hover:text-white border border-white/5"
+                    }`}
+                  >
+                    Tüm Leica Modelleri ({xiaomiLeicaModels.length})
+                  </button>
+                  <button
+                    onClick={() => setFilterType("ultra")}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                      filterType === "ultra"
+                        ? "bg-orange-500 text-black font-bold shadow-lg"
+                        : "bg-camera-card text-zinc-400 hover:text-white border border-white/5"
+                    }`}
+                  >
+                    Ultra (1&quot; LYT-900 &amp; Periskop)
+                  </button>
+                  <button
+                    onClick={() => setFilterType("pro")}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                      filterType === "pro"
+                        ? "bg-orange-500/80 text-black font-bold"
+                        : "bg-camera-card text-zinc-400 hover:text-white border border-white/5"
+                    }`}
+                  >
+                    Pro Serisi (13 Pro)
+                  </button>
+                  <button
+                    onClick={() => setFilterType("standard")}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                      filterType === "standard"
+                        ? "bg-orange-500/80 text-black font-bold"
+                        : "bg-camera-card text-zinc-400 hover:text-white border border-white/5"
+                    }`}
+                  >
+                    Kompakt Amiral (14 / 15)
+                  </button>
+                </>
+              ) : xiaomiSubTab === "xiaomi-t" ? (
+                <>
+                  <button
+                    onClick={() => setFilterType("all")}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                      filterType === "all"
+                        ? "bg-white text-black font-bold shadow-md"
+                        : "bg-camera-card text-zinc-400 hover:text-white border border-white/5"
+                    }`}
+                  >
+                    Tüm T Serisi ({xiaomiTModels.length})
+                  </button>
+                  <button
+                    onClick={() => setFilterType("pro")}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                      filterType === "pro"
+                        ? "bg-amber-500 text-black font-bold shadow-lg"
+                        : "bg-camera-card text-zinc-400 hover:text-white border border-white/5"
+                    }`}
+                  >
+                    Pro (14T Pro / 13T Pro)
+                  </button>
+                  <button
+                    onClick={() => setFilterType("standard")}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                      filterType === "standard"
+                        ? "bg-amber-500/80 text-black font-bold"
+                        : "bg-camera-card text-zinc-400 hover:text-white border border-white/5"
+                    }`}
+                  >
+                    Standart (14T / 13T)
+                  </button>
+                </>
+              ) : xiaomiSubTab === "redmi-note" ? (
+                <>
+                  <button
+                    onClick={() => setFilterType("all")}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                      filterType === "all"
+                        ? "bg-white text-black font-bold shadow-md"
+                        : "bg-camera-card text-zinc-400 hover:text-white border border-white/5"
+                    }`}
+                  >
+                    Tüm Redmi Note ({redmiNoteModels.length})
+                  </button>
+                  <button
+                    onClick={() => setFilterType("pro-plus")}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                      filterType === "pro-plus"
+                        ? "bg-rose-500 text-white font-bold shadow-lg"
+                        : "bg-camera-card text-zinc-400 hover:text-white border border-white/5"
+                    }`}
+                  >
+                    Pro+ (200MP OIS)
+                  </button>
+                  <button
+                    onClick={() => setFilterType("pro")}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                      filterType === "pro"
+                        ? "bg-rose-500/80 text-white font-bold"
+                        : "bg-camera-card text-zinc-400 hover:text-white border border-white/5"
+                    }`}
+                  >
+                    Pro Modelleri
+                  </button>
+                  <button
+                    onClick={() => setFilterType("standard")}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                      filterType === "standard"
+                        ? "bg-rose-500/80 text-white font-bold"
+                        : "bg-camera-card text-zinc-400 hover:text-white border border-white/5"
+                    }`}
+                  >
+                    Standart (4G / 5G)
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    onClick={() => setFilterType("all")}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                      filterType === "all"
+                        ? "bg-white text-black font-bold shadow-md"
+                        : "bg-camera-card text-zinc-400 hover:text-white border border-white/5"
+                    }`}
+                  >
+                    Tüm POCO ({pocoModels.length})
+                  </button>
+                  <button
+                    onClick={() => setFilterType("f-series")}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                      filterType === "f-series"
+                        ? "bg-yellow-500 text-black font-bold shadow-lg"
+                        : "bg-camera-card text-zinc-400 hover:text-white border border-white/5"
+                    }`}
+                  >
+                    F Serisi (F6 / F6 Pro)
+                  </button>
+                  <button
+                    onClick={() => setFilterType("x-series")}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                      filterType === "x-series"
+                        ? "bg-yellow-500/80 text-black font-bold"
+                        : "bg-camera-card text-zinc-400 hover:text-white border border-white/5"
+                    }`}
+                  >
+                    X Serisi (X6 / X6 Pro)
+                  </button>
+                </>
+              )
             )}
           </div>
 
@@ -831,11 +1127,19 @@ export function IphoneSpecsStudio() {
                     : samsungSubTab === "z-series"
                     ? "Galaxy Z Fold / Flip"
                     : "Galaxy A"
-                  : huaweiSubTab === "pura"
-                  ? "Huawei Pura / P"
-                  : huaweiSubTab === "mate"
-                  ? "Huawei Mate"
-                  : "Huawei nova"
+                  : activeBrand === "huawei"
+                  ? huaweiSubTab === "pura"
+                    ? "Huawei Pura / P"
+                    : huaweiSubTab === "mate"
+                    ? "Huawei Mate"
+                    : "Huawei nova"
+                  : xiaomiSubTab === "xiaomi-leica"
+                  ? "Xiaomi Leica"
+                  : xiaomiSubTab === "xiaomi-t"
+                  ? "Xiaomi T Serisi"
+                  : xiaomiSubTab === "redmi-note"
+                  ? "Redmi Note"
+                  : "POCO"
               } veya renk ara...`}
               className="w-full bg-camera-card border border-white/10 rounded-xl pl-9 pr-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/30 transition-all font-mono"
             />
@@ -866,7 +1170,9 @@ export function IphoneSpecsStudio() {
                         : samsungSubTab === "z-series"
                         ? "bg-gradient-to-b from-purple-500/20 to-camera-card border-purple-400 shadow-lg"
                         : "bg-gradient-to-b from-teal-500/20 to-camera-card border-teal-400 shadow-lg"
-                      : "bg-gradient-to-b from-red-600/25 to-camera-card border-red-500 shadow-[0_0_20px_rgba(239,68,68,0.4)]"
+                      : activeBrand === "huawei"
+                      ? "bg-gradient-to-b from-red-600/25 to-camera-card border-red-500 shadow-[0_0_20px_rgba(239,68,68,0.4)]"
+                      : "bg-gradient-to-b from-orange-500/25 to-camera-card border-orange-500 shadow-[0_0_20px_rgba(249,115,22,0.4)]"
                     : "bg-camera-card/80 border-white/5 hover:border-white/20 hover:bg-white/5"
                 }`}
               >
@@ -879,7 +1185,9 @@ export function IphoneSpecsStudio() {
                             ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
                             : activeBrand === "samsung"
                             ? "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30"
-                            : "bg-red-500/20 text-red-300 border border-red-500/30"
+                            : activeBrand === "huawei"
+                            ? "bg-red-500/20 text-red-300 border border-red-500/30"
+                            : "bg-orange-500/20 text-orange-300 border border-orange-500/30"
                           : "bg-zinc-800 text-zinc-400"
                       }`}
                     >
@@ -910,8 +1218,12 @@ export function IphoneSpecsStudio() {
                           : activeBrand === "samsung"
                           ? samsungSubTab === "s-series"
                             ? "bg-cyan-400"
-                            : "bg-purple-400"
-                          : "bg-red-400"
+                            : samsungSubTab === "z-series"
+                            ? "bg-purple-400"
+                            : "bg-teal-400"
+                          : activeBrand === "huawei"
+                          ? "bg-red-400"
+                          : "bg-orange-400"
                       }`}
                     />
                   )}
@@ -935,8 +1247,12 @@ export function IphoneSpecsStudio() {
                         : activeBrand === "samsung"
                         ? samsungSubTab === "s-series"
                           ? "text-cyan-400"
-                          : "text-purple-400"
-                        : "text-red-400"
+                          : samsungSubTab === "z-series"
+                          ? "text-purple-400"
+                          : "text-teal-400"
+                        : activeBrand === "huawei"
+                        ? "text-red-400"
+                        : "text-orange-400"
                     }`}
                   />
                   <span>Şeffaf Arka Yüzey & Optik Kasa</span>
@@ -962,8 +1278,12 @@ export function IphoneSpecsStudio() {
                         : activeBrand === "samsung"
                         ? samsungSubTab === "s-series"
                           ? "bg-cyan-500/20 text-cyan-400 border-cyan-500/30"
-                          : "bg-purple-500/20 text-purple-300 border border-purple-500/30"
-                        : "bg-red-500/20 text-red-400 border border-red-500/30"
+                          : samsungSubTab === "z-series"
+                          ? "bg-purple-500/20 text-purple-300 border border-purple-500/30"
+                          : "bg-teal-500/20 text-teal-300 border-teal-500/30"
+                        : activeBrand === "huawei"
+                        ? "bg-red-500/20 text-red-400 border-red-500/30"
+                        : "bg-orange-500/20 text-orange-400 border-orange-500/30"
                     }`}
                   >
                     {currentModel.series}
@@ -1047,7 +1367,7 @@ export function IphoneSpecsStudio() {
                       <div className="h-10 bg-white/5 rounded flex flex-col justify-end p-0.5">
                         <div
                           className="bg-indigo-500 rounded-sm w-full transition-all duration-500"
-                          style={{ height: `${currentModel.evaluation.scoreOverview.night * 10}%` }}
+                          style={{ height: `${Math.min(100, normalizeScore(currentModel.evaluation.scoreOverview.night) * 10)}%` }}
                         />
                       </div>
                       <span className="text-[9px] font-mono text-zinc-400 mt-1 block">Gece</span>
@@ -1056,7 +1376,7 @@ export function IphoneSpecsStudio() {
                       <div className="h-10 bg-white/5 rounded flex flex-col justify-end p-0.5">
                         <div
                           className="bg-amber-500 rounded-sm w-full transition-all duration-500"
-                          style={{ height: `${currentModel.evaluation.scoreOverview.portrait * 10}%` }}
+                          style={{ height: `${Math.min(100, normalizeScore(currentModel.evaluation.scoreOverview.portrait) * 10)}%` }}
                         />
                       </div>
                       <span className="text-[9px] font-mono text-zinc-400 mt-1 block">Portre</span>
@@ -1065,7 +1385,7 @@ export function IphoneSpecsStudio() {
                       <div className="h-10 bg-white/5 rounded flex flex-col justify-end p-0.5">
                         <div
                           className="bg-cyan-500 rounded-sm w-full transition-all duration-500"
-                          style={{ height: `${currentModel.evaluation.scoreOverview.street * 10}%` }}
+                          style={{ height: `${Math.min(100, normalizeScore(currentModel.evaluation.scoreOverview.street) * 10)}%` }}
                         />
                       </div>
                       <span className="text-[9px] font-mono text-zinc-400 mt-1 block">Sokak</span>
@@ -1074,7 +1394,7 @@ export function IphoneSpecsStudio() {
                       <div className="h-10 bg-white/5 rounded flex flex-col justify-end p-0.5">
                         <div
                           className="bg-rose-500 rounded-sm w-full transition-all duration-500"
-                          style={{ height: `${currentModel.evaluation.scoreOverview.macro * 10}%` }}
+                          style={{ height: `${Math.min(100, normalizeScore(currentModel.evaluation.scoreOverview.macro) * 10)}%` }}
                         />
                       </div>
                       <span className="text-[9px] font-mono text-zinc-400 mt-1 block">Makro</span>
@@ -1083,7 +1403,7 @@ export function IphoneSpecsStudio() {
                       <div className="h-10 bg-white/5 rounded flex flex-col justify-end p-0.5">
                         <div
                           className="bg-emerald-500 rounded-sm w-full transition-all duration-500"
-                          style={{ height: `${currentModel.evaluation.scoreOverview.landscape * 10}%` }}
+                          style={{ height: `${Math.min(100, normalizeScore(currentModel.evaluation.scoreOverview.landscape) * 10)}%` }}
                         />
                       </div>
                       <span className="text-[9px] font-mono text-zinc-400 mt-1 block">Manzara</span>
@@ -1092,7 +1412,7 @@ export function IphoneSpecsStudio() {
                       <div className="h-10 bg-white/5 rounded flex flex-col justify-end p-0.5">
                         <div
                           className="bg-purple-500 rounded-sm w-full transition-all duration-500"
-                          style={{ height: `${(currentModel.evaluation.scoreOverview.video || 8.5) * 10}%` }}
+                          style={{ height: `${Math.min(100, normalizeScore(currentModel.evaluation.scoreOverview.video || 8.5) * 10)}%` }}
                         />
                       </div>
                       <span className="text-[9px] font-mono text-zinc-400 mt-1 block">Video</span>
@@ -1126,6 +1446,43 @@ export function IphoneSpecsStudio() {
                       {currentModel.topFeatureBadge.split("&")[0].trim()}
                     </span>
                   </div>
+                </div>
+
+                {/* Hardware Special Tech Pills */}
+                <div className="flex flex-wrap items-center gap-1.5 mt-3">
+                  {currentModel.hardware.leicaOptics && (
+                    <span className="px-2 py-0.5 rounded-lg bg-orange-500/15 border border-orange-500/30 text-[10px] font-mono text-orange-300 font-semibold">
+                      Leica Optik{currentModel.hardware.leicaStyles ? ` • ${currentModel.hardware.leicaStyles}` : ""}
+                    </span>
+                  )}
+                  {currentModel.hardware.lightFusionSensor && (
+                    <span className="px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-[10px] font-mono text-amber-300 font-semibold">
+                      {currentModel.hardware.lightFusionSensor}
+                    </span>
+                  )}
+                  {currentModel.hardware.filmCameraFilters && (
+                    <span className="px-2 py-0.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-[10px] font-mono text-rose-300 font-semibold">
+                      FilmCamera Filtreleri
+                    </span>
+                  )}
+                  {currentModel.hardware.proCutEngine && (
+                    <span className="px-2 py-0.5 rounded-lg bg-pink-500/15 border border-pink-500/30 text-[10px] font-mono text-pink-300 font-semibold">
+                      ProCut AI
+                    </span>
+                  )}
+                  {currentModel.hardware.xmageEngine && (
+                    <span className="px-2 py-0.5 rounded-lg bg-red-500/15 border border-red-500/30 text-[10px] font-mono text-red-300 font-semibold">
+                      XMAGE Motoru
+                    </span>
+                  )}
+                  {currentModel.hardware.specialTech?.slice(0, 3).map((tech) => (
+                    <span
+                      key={tech}
+                      className="px-2 py-0.5 rounded-lg bg-white/5 border border-white/10 text-[10px] font-mono text-zinc-300"
+                    >
+                      {tech}
+                    </span>
+                  ))}
                 </div>
               </div>
             </div>
@@ -1194,8 +1551,12 @@ export function IphoneSpecsStudio() {
                           : activeBrand === "samsung"
                           ? samsungSubTab === "s-series"
                             ? "bg-cyan-500 text-black shadow-cyanGlow font-bold"
-                            : "bg-purple-500 text-white shadow-lg font-bold"
-                          : "bg-red-500 text-white shadow-[0_0_15px_rgba(239,68,68,0.5)] font-bold"
+                            : samsungSubTab === "z-series"
+                            ? "bg-purple-500 text-white shadow-lg font-bold"
+                            : "bg-teal-500 text-black shadow-lg font-bold"
+                          : activeBrand === "huawei"
+                          ? "bg-red-500 text-white shadow-[0_0_15px_rgba(239,68,68,0.5)] font-bold"
+                          : "bg-orange-500 text-black shadow-[0_0_15px_rgba(249,115,22,0.5)] font-bold"
                         : "text-zinc-400 hover:text-white hover:bg-white/5"
                     }`}
                   >
@@ -1217,8 +1578,12 @@ export function IphoneSpecsStudio() {
                     : activeBrand === "samsung"
                     ? samsungSubTab === "s-series"
                       ? "from-cyan-400 via-blue-500 to-indigo-500"
-                      : "from-purple-500 via-fuchsia-500 to-indigo-500"
-                    : "from-red-500 via-rose-500 to-amber-500"
+                      : samsungSubTab === "z-series"
+                      ? "from-purple-500 via-fuchsia-500 to-indigo-500"
+                      : "from-teal-400 via-cyan-500 to-emerald-500"
+                    : activeBrand === "huawei"
+                    ? "from-red-500 via-rose-500 to-amber-500"
+                    : "from-orange-500 via-red-500 to-amber-500"
                 }`}
               />
 
@@ -1231,8 +1596,12 @@ export function IphoneSpecsStudio() {
                         : activeBrand === "samsung"
                         ? samsungSubTab === "s-series"
                           ? "text-cyan-400"
-                          : "text-purple-300"
-                        : "text-red-400"
+                          : samsungSubTab === "z-series"
+                          ? "text-purple-300"
+                          : "text-teal-300"
+                        : activeBrand === "huawei"
+                        ? "text-red-400"
+                        : "text-orange-400"
                     }`}
                   >
                     <Sparkles className="w-4 h-4" />
@@ -1260,8 +1629,12 @@ export function IphoneSpecsStudio() {
                       : activeBrand === "samsung"
                       ? samsungSubTab === "s-series"
                         ? "bg-cyan-500/10 border-cyan-500/20"
-                        : "bg-purple-500/10 border-purple-500/20"
-                      : "bg-red-500/10 border-red-500/20"
+                        : samsungSubTab === "z-series"
+                        ? "bg-purple-500/10 border-purple-500/20"
+                        : "bg-teal-500/10 border-teal-500/20"
+                      : activeBrand === "huawei"
+                      ? "bg-red-500/10 border-red-500/20"
+                      : "bg-orange-500/10 border-orange-500/20"
                   }`}
                 >
                   <div
@@ -1271,8 +1644,12 @@ export function IphoneSpecsStudio() {
                         : activeBrand === "samsung"
                         ? samsungSubTab === "s-series"
                           ? "text-cyan-400"
-                          : "text-purple-300"
-                        : "text-red-400"
+                          : samsungSubTab === "z-series"
+                          ? "text-purple-300"
+                          : "text-teal-300"
+                        : activeBrand === "huawei"
+                        ? "text-red-400"
+                        : "text-orange-400"
                     }`}
                   >
                     <Flame className="w-3.5 h-3.5" />

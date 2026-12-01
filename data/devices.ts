@@ -1,13 +1,14 @@
-import { DeviceModelSpec, DeviceBrand, IphoneModelSpec, SamsungModelSpec, HuaweiModelSpec, XiaomiModelSpec } from "@/types";
+import { DeviceModelSpec, DeviceBrand, IphoneModelSpec, SamsungModelSpec, HuaweiModelSpec, XiaomiModelSpec, RetroCameraSpec } from "@/types";
 import { iphoneSpecsData } from "./iphoneSpecs";
 import { samsungSpecsData as rawSamsungSSpecs } from "./samsungSpecs";
 import { samsungZSpecsData } from "./samsungZSpecs";
 import { samsungASpecsData } from "./samsungASpecs";
 import { huaweiSpecsData } from "./huaweiSpecs";
 import { xiaomiSpecsData } from "./xiaomiSpecs";
+import { retroSpecsData, retroSettingGuides, retroScenarios } from "./retroSpecs";
 
 export const samsungSSpecsData: SamsungModelSpec[] = rawSamsungSSpecs;
-export { iphoneSpecsData, samsungZSpecsData, samsungASpecsData, huaweiSpecsData, xiaomiSpecsData };
+export { iphoneSpecsData, samsungZSpecsData, samsungASpecsData, huaweiSpecsData, xiaomiSpecsData, retroSpecsData, retroSettingGuides, retroScenarios };
 
 export const samsungSpecsData: SamsungModelSpec[] = [
   ...samsungSSpecsData,
@@ -34,6 +35,7 @@ export const xiaomiLeicaCount = xiaomiSpecsData.filter(d => d.xiaomiSubSeries ==
 export const xiaomiTCount = xiaomiSpecsData.filter(d => d.xiaomiSubSeries === "xiaomi-t").length;
 export const redmiNoteCount = xiaomiSpecsData.filter(d => d.xiaomiSubSeries === "redmi-note").length;
 export const pocoCount = xiaomiSpecsData.filter(d => d.xiaomiSubSeries === "poco").length;
+export const retroCameraCount = retroSpecsData.length;
 
 export function getDeviceById(id: string): DeviceModelSpec | undefined {
   return allDevices.find((device) => device.id === id);
@@ -93,4 +95,12 @@ export function getHuaweiModel(id: string): HuaweiModelSpec | undefined {
 
 export function getXiaomiModel(id: string): XiaomiModelSpec | undefined {
   return xiaomiSpecsData.find((device) => device.id === id);
+}
+
+export function getRetroCameras(): RetroCameraSpec[] {
+  return retroSpecsData;
+}
+
+export function getRetroCameraById(id: string): RetroCameraSpec | undefined {
+  return retroSpecsData.find((cam) => cam.id === id);
 }

@@ -10,6 +10,7 @@ import { CompositionSimulator } from "@/components/simulators/CompositionSimulat
 import { DeviceShortcuts } from "@/components/simulators/DeviceShortcuts";
 import { ShotRecipeWizard } from "@/components/assistant/ShotRecipeWizard";
 import { IphoneSpecsStudio } from "@/components/iphone/IphoneSpecsStudio";
+import { RetroStudio } from "@/components/retro/RetroStudio";
 import { ProCheatSheet } from "@/components/glossary/ProCheatSheet";
 import { Sliders, Grid, Smartphone, Sparkles, Layers } from "lucide-react";
 
@@ -132,10 +133,13 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 4. iPHONE MODEL-SPECIFIC CAMERA & SHOOTING STUDIO */}
+        {/* 4. SMARTPHONE CAMERA & SHOOTING STUDIO (iPhone, Samsung, Huawei, Xiaomi) */}
         <IphoneSpecsStudio />
 
-        {/* 5. "NE ÇEKMEK İSTİYORSUN?" MINI QUIZ & INSTANT RECIPE */}
+        {/* 5. RETRO & Y2K CAMERA STUDIO */}
+        <RetroStudio />
+
+        {/* 6. "NE ÇEKMEK İSTİYORSUN?" MINI QUIZ & INSTANT RECIPE */}
         <ShotRecipeWizard />
 
         {/* 6. CAMERA GLOSSARY & CHEAT SHEET */}

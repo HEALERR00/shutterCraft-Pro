@@ -266,3 +266,105 @@ export interface XiaomiModelSpec extends DeviceModelSpec {
   brand: "xiaomi";
   xiaomiSubSeries: "xiaomi-leica" | "xiaomi-t" | "redmi-note" | "poco";
 }
+
+/* ================= RETRO CAMERA STUDIO SPECIFICATIONS & GUIDES ================= */
+
+export type RetroCameraCategory =
+  | "Mini Dijital"
+  | "Kompakt Y2K"
+  | "Şipşak / Instant"
+  | "Hibrit";
+
+export type RetroFilterCategory =
+  | "all"
+  | "mini-keychain"
+  | "y2k-digital"
+  | "instax";
+
+export type RetroChassisType =
+  | "mini-retro-toy"
+  | "keychain-mini"
+  | "y2k-compact-zoom"
+  | "leather-rangefinder"
+  | "instax-bubble"
+  | "instax-evo-hybrid";
+
+export type RetroScenarioTagId =
+  | "street-neon"
+  | "flash-night-portrait"
+  | "sunset-travel"
+  | "nostalgic-cafe";
+
+export interface RetroSignatureColor {
+  name: string;
+  hex: string;
+  accentHex?: string;
+  gradient?: string;
+}
+
+export interface RetroInteractiveGuideSettings {
+  flashMode: string;
+  exposureComp: string;
+  whiteBalance: string;
+  dateStampAndDistance: string;
+}
+
+export interface RetroCameraSpec {
+  id: string;
+  brand: string;
+  name: string;
+  category: RetroCameraCategory;
+  filterGroup: Exclude<RetroFilterCategory, "all">;
+  badge: string;
+  eraTag: string;
+  priceRangeTry: string;
+  imageUrl: string;
+  chassisType: RetroChassisType;
+  signatureColor: RetroSignatureColor;
+  sensorAndLens: {
+    sensor: string;
+    lens: string;
+    zoom: string;
+    displayOrPrint: string;
+    storageAndPort: string;
+  };
+  retroFeatures: string[];
+  bestUseCase: string;
+  recommendedSettings: RetroInteractiveGuideSettings;
+  suitableScenarios: RetroScenarioTagId[];
+  strongestSide: string;
+  watchOutFor: string;
+  scores: {
+    nostalgiaVibe: number;
+    portability: number;
+    flashLook: number;
+    easeOfUse: number;
+  };
+}
+
+export interface RetroSettingGuideCard {
+  id: "flash" | "ev" | "wb" | "datestamp";
+  title: string;
+  subtitle: string;
+  recommendedValue: string;
+  visualEffect: string;
+  whyItWorks: string;
+  proTip: string;
+  avoidMistake: string;
+}
+
+export interface RetroScenarioProfile {
+  id: RetroScenarioTagId;
+  label: string;
+  shortLabel: string;
+  tagline: string;
+  recommendedSettings: {
+    flash: string;
+    ev: string;
+    whiteBalance: string;
+    distanceAndStamp: string;
+  };
+  visualMood: string;
+  tip: string;
+  recommendedCameraIds: string[];
+}
